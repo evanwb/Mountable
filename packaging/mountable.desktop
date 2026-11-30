@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Mountable
+Name=USB Link
 Comment=Connect to the Cardputer Zero over USB Ethernet
 Exec=/usr/bin/mountable
-Icon=/usr/share/APPLaunch/share/images/mountable.png
+Icon=/usr/share/APPLaunch/share/images/usb-link.png
 Terminal=false
 Categories=Utility;
 StartupNotify=false

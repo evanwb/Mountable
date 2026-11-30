@@ -1,4 +1,4 @@
-"""The Mountable user interface for the 320x170 built-in screen."""
+"""The USB Link user interface for the 320x170 built-in screen."""
 
 import argparse
 import time
@@ -117,7 +117,7 @@ class UI:
 
 
 class Screen:
-    title = "Mountable"
+    title = "USB Link"
     hints = ""
     animated = False
 
@@ -168,7 +168,7 @@ class Unlock(Screen):
             self.app.poll()
 
     def body(self, ui):
-        y = ui.paragraph("Mountable needs the device password to control the USB port. "
+        y = ui.paragraph("USB Link needs the device password to control the USB port. "
                          "It is used once to start the service and is not saved.",
                          (10, BODY_TOP + 6), WIDTH - 20, max_lines=3)
         rect = pygame.Rect(10, y + 8, WIDTH - 20, 24)
@@ -189,7 +189,7 @@ class Unlock(Screen):
 
 
 class UsbNet(Screen):
-    title = "USB network"
+    title = "USB Link"
     hints = "S start   X stop   Esc exit"
 
     def key(self, key):
@@ -302,7 +302,7 @@ class App:
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="mountable", description="Mountable user interface")
+    parser = argparse.ArgumentParser(prog="mountable", description="USB Link user interface")
     parser.add_argument("--keys", help="comma-separated keys to replay, then exit (for testing)")
     parser.add_argument("--image", help="write the last frame to this file instead of the screen")
     args = parser.parse_args()

@@ -1,6 +1,6 @@
-# Mountable USB Ethernet
+# USB Link
 
-Mountable gives the Cardputer Zero a direct Ethernet link over USB-C2 without
+USB Link gives the Cardputer Zero a direct Ethernet link over USB-C2 without
 Wi-Fi, ADB, or the internal Ethernet chip. The Cardputer Zero uses
 `10.55.0.1/24` and DHCP assigns `10.55.0.2` to the connected host. The host
 keeps its existing default route and DNS settings.
@@ -18,7 +18,7 @@ sh packaging/build-deb.sh store
 sh packaging/build-deb.sh full
 ```
 
-If another Mountable build is installed, stop USB networking or unmount its
+If you already have Mountable or USB Link installed, stop USB networking or unmount its
 drive in the existing app before upgrading. This package uses the same package
 name. It leaves existing disk images in `/srv/mountable`.
 
@@ -26,15 +26,15 @@ Copy the chosen package from `dist/` to the Cardputer Zero. For the store
 build, run:
 
 ```sh
-sudo apt install ./mountable_0.1.2_arm64.deb
+sudo apt install ./mountable_0.1.3_arm64.deb
 ```
 
 ## Connect and disconnect
 
 1. Set the left-side Host/Slave switch to **Slave**.
 2. Connect the host to **USB-C2** with a data cable.
-3. Open **Mountable**, enter the device password if prompted, and press **S**.
-4. Press **X** in Mountable to stop USB Ethernet and restore the gadgets and ADB
+3. Open **USB Link**, enter the device password if prompted, and press **S**.
+4. Press **X** in USB Link to stop USB Ethernet and restore the gadgets and ADB
    services that were paused. **Esc** closes the app while leaving USB Ethernet
    running.
 
@@ -48,5 +48,5 @@ off, enable `dtoverlay=dwc2` under `[all]` in
 
 ## License
 
-Mountable is free software under the GNU General Public License, version 3.
+USB Link is free software under the GNU General Public License, version 3.
 See [LICENSE](LICENSE).

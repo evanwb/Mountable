@@ -42,7 +42,7 @@ if [ "$VARIANT" = full ]; then
     install -D -m 644 packaging/mountable.service "$STAGE/usr/lib/systemd/system/mountable.service"
 fi
 install -D -m 644 packaging/mountable.desktop "$LAUNCHER/applications/mountable.desktop"
-install -D -m 644 packaging/mountable.png "$LAUNCHER/share/images/mountable.png"
+install -D -m 644 packaging/usb-link.png "$LAUNCHER/share/images/usb-link.png"
 install -D -m 644 packaging/debian/copyright "$STAGE/usr/share/doc/$PACKAGE/copyright"
 
 install -d "$STAGE/DEBIAN"
@@ -57,7 +57,7 @@ Section: utils
 Priority: optional
 Installed-Size: $SIZE
 Depends: python3 (>= 3.9), python3-pygame, python3-evdev, fonts-dejavu-core, iproute2, kmod, systemd, sudo, dnsmasq-base
-Homepage: https://github.com/s0liton/Mountable
+Homepage: https://github.com/evanwb/Mountable
 Description: Direct USB Ethernet for the Cardputer Zero
  Creates a private USB Ethernet link using the Cardputer Zero's USB-C2
  port, with DHCP for the connected computer.

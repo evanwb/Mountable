@@ -18,9 +18,10 @@ SIZE = int(args[1]) if len(args) > 1 else 100
 ROUNDED = "--square" not in sys.argv
 # Shapes are drawn several times larger and scaled down, which smooths edges.
 OVERSAMPLE = 4
-BG = (22, 26, 36)
-AMBER = (255, 176, 46)
-DARK = (14, 16, 22)
+BG = (15, 29, 42)
+MINT = (102, 240, 198)
+TEAL = (37, 177, 158)
+LIGHT = (216, 255, 246)
 
 
 def s(value):
@@ -35,12 +36,23 @@ def rect(color, x, y, w, h, radius=0):
 icon = pygame.Surface((SIZE * OVERSAMPLE, SIZE * OVERSAMPLE), pygame.SRCALPHA)
 rect(BG, 0, 0, 100, 100, 22 if ROUNDED else 0)
 
-# A USB stick: plug on top, body below, with a disc on the body.
-rect(AMBER, 38, 12, 24, 22, 3)
-rect(DARK, 43, 18, 5, 7)
-rect(DARK, 52, 18, 5, 7)
-rect(AMBER, 28, 32, 44, 56, 9)
-for color, radius in ((DARK, 15), (AMBER, 9), (DARK, 3)):
-    pygame.draw.circle(icon, color, (s(50), s(60)), s(radius))
+# Draw the connecting cable behind the USB-C plug and Ethernet jack.
+cable = [(31, 37), (31, 48), (32, 52), (35, 56), (39, 58),
+         (63, 58), (67, 60), (69, 64), (69, 72)]
+pygame.draw.lines(icon, TEAL, False, [(s(x), s(y)) for x, y in cable], s(7))
+for x, y in cable:
+    pygame.draw.circle(icon, TEAL, (s(x), s(y)), s(3.5))
+
+# USB-C plug at the upper left.
+rect(LIGHT, 20, 15, 22, 15, 5)
+rect(BG, 24, 19, 14, 4, 2)
+rect(MINT, 15, 26, 32, 15, 5)
+
+# Ethernet jack at the lower right, with the stepped opening and contacts.
+rect(MINT, 52, 65, 34, 21, 5)
+rect(BG, 58, 69, 22, 10, 2)
+rect(BG, 64, 77, 10, 5, 1)
+for x in (62, 66, 70, 74):
+    rect(LIGHT, x, 70, 2, 4, 1)
 
 pygame.image.save(pygame.transform.smoothscale(icon, (SIZE, SIZE)), args[0])

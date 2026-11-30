@@ -74,7 +74,7 @@ class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="mountable.daemon", description="Mountable service")
+    parser = argparse.ArgumentParser(prog="mountable.daemon", description="USB Link service")
     parser.add_argument("--exit-when-idle", action="store_true",
                         help="stop once the app has closed and USB network is down")
     parser.add_argument("--owner", type=int, metavar="UID", default=0,

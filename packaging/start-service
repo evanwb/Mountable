@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts the Mountable service. The app runs this through sudo when the
+# Starts the USB Link service. The app runs this through sudo when the
 # service is not running, after asking for the device password.
 set -eu
 
@@ -19,7 +19,7 @@ if [ -n "${SUDO_UID:-}" ]; then
     set -- "$@" --owner "$SUDO_UID"
 fi
 exec systemd-run --quiet --collect --unit="$UNIT" \
-    --description="Mountable USB Ethernet service" \
+    --description="USB Link service" \
     -p RuntimeDirectory=mountable -p RuntimeDirectoryPreserve=yes \
     -E PYTHONPATH=/usr/lib/mountable -E PYTHONUNBUFFERED=1 \
     "$@"

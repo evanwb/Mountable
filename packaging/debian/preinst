@@ -6,7 +6,7 @@ case "$1" in
         for gadget in mountable mountable_net; do
             udc="/sys/kernel/config/usb_gadget/$gadget/UDC"
             if [ -r "$udc" ] && [ -n "$(cat "$udc")" ]; then
-                echo "Stop the active USB mode in Mountable before installing this package." >&2
+                echo "Stop the active USB mode in the app before installing this package." >&2
                 exit 1
             fi
         done

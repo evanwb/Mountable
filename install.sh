@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the Mountable package from this checkout and installs it on a
+# Builds the USB Link package from this checkout and installs it on a
 # Cardputer Zero. Run on the device: sudo ./install.sh [full|store]
 # "full" (the default) runs the service all the time; "store" is the build
 # published in the Cardputer Zero store, which asks for the device password
@@ -21,4 +21,4 @@ trap 'rm -rf "$OUTDIR"' EXIT
 chmod 755 "$OUTDIR"
 DEB=$(OUTDIR=$OUTDIR packaging/build-deb.sh "${1:-full}")
 apt-get install -y --reinstall --allow-downgrades -o Dpkg::Options::=--force-confold "$DEB"
-echo "Mountable installed. Open the app to start USB Ethernet."
+echo "USB Link installed. Open the app to start USB Ethernet."

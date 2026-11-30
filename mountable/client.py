@@ -1,4 +1,4 @@
-"""Client for the Mountable service socket."""
+"""Client for the USB Link service socket."""
 
 import json
 import socket
@@ -22,11 +22,11 @@ def call(cmd, timeout=30, **params):
             try:
                 s.connect(str(SOCKET_PATH))
             except PermissionError as e:
-                raise ServiceDenied("Only administrators can use Mountable") from e
+                raise ServiceDenied("Only administrators can use USB Link") from e
             s.sendall(json.dumps({"cmd": cmd, **params}).encode() + b"\n")
             reply = json.loads(s.makefile("rb").readline())
     except (OSError, ValueError) as e:
-        raise ServiceError("Mountable service is not running") from e
+        raise ServiceError("USB Link service is not running") from e
     if not reply.get("ok"):
         raise ServiceError(reply.get("error", "request failed"))
     return reply

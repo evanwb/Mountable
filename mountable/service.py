@@ -38,7 +38,7 @@ def start(password=None):
                 return str(e)
             except ServiceError:
                 time.sleep(0.25)
-        return "The service did not start"
+        return "The USB Link service did not start"
     message = result.stderr.strip()
     if "sudoers" in message or "not allowed" in message:
         return "This user may not use sudo"

@@ -1,5 +1,5 @@
 [Unit]
-Description=Mountable USB Ethernet service
+Description=USB Link service
 After=sys-kernel-config.mount
 Wants=sys-kernel-config.mount
 

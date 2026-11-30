@@ -1,5 +1,5 @@
 name: Bug
-description: Something in Mountable does not work as it should
+description: Something in USB Link does not work as it should
 title: "[Bug] "
 labels: [bug]
 body:
@@ -15,7 +15,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Open Mountable
+        1. Open USB Link
         2. Start USB network ...
         3. ...
     validations:
@@ -23,9 +23,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Mountable version
+      label: USB Link version
       description: Run `dpkg -s mountable | grep Version` on the device.
-      placeholder: 0.1.2
+      placeholder: 0.1.3
     validations:
       required: true
   - type: dropdown
