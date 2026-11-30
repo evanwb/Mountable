@@ -21,8 +21,11 @@ sh packaging/build-deb.sh
 Copy the package to the Cardputer Zero and run:
 
 ```sh
-sudo apt install ./usb-link_0.1.8_arm64.deb
+sudo apt install ./usb-link_0.1.9_arm64.deb
 ```
+
+An upgrade stops an active USB Ethernet link. If you're connected over that
+link, run the upgrade from the Cardputer or another connection.
 
 ## Connect and disconnect
 

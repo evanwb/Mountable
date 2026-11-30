@@ -1,10 +1,32 @@
 #!/bin/sh
 set -e
 
+udc=/sys/kernel/config/usb_gadget/usb_link/UDC
+
+link_bound() {
+    [ -r "$udc" ] && [ -n "$(cat "$udc")" ]
+}
+
+stop_link() {
+    # The installed version still owns the gadget during preinst.
+    if PYTHONPATH=/usr/lib/usb-link python3 -c \
+        'from usb_link.client import call; call("net_down")' && ! link_bound; then
+        return 0
+    fi
+
+    # Clean up a gadget left behind by an unavailable daemon.
+    if [ -d /run/systemd/system ]; then
+        systemctl stop usb-link.service || return 1
+    fi
+    PYTHONPATH=/usr/lib/usb-link python3 -c 'from usb_link.usbnet import down; down()'
+}
+
 case "$1" in
     install|upgrade)
-        udc=/sys/kernel/config/usb_gadget/usb_link/UDC
-        if [ -r "$udc" ] && [ -n "$(cat "$udc")" ]; then
+        if link_bound; then
+            if [ "$1" = upgrade ] && stop_link && ! link_bound; then
+                exit 0
+            fi
             echo "Stop USB Ethernet in USB Link before installing this package." >&2
             exit 1
         fi
