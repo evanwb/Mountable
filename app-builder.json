@@ -1,7 +1,7 @@
 {
   "app_name": "USB Link",
   "package_name": "usb-link",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Direct USB Ethernet for the Cardputer Zero",
   "store": {
     "summary": "Direct USB Ethernet for the Cardputer Zero",
@@ -12,7 +12,6 @@
     "screenshots": [],
     "icon": "packaging/store/icon.png",
     "license": "GPL-3.0-only",
-    "source_repo": "https://github.com/evanwb/Mountable",
     "author": {
       "github": "s0liton",
       "display_name": "Pedro Santos"

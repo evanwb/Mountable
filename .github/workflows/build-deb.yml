@@ -27,6 +27,6 @@ jobs:
           printf 'path=%s\n' "$deb" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
-          name: packages
+          archive: false
           path: ${{ steps.package.outputs.path }}
           if-no-files-found: error

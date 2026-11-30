@@ -11,32 +11,28 @@ USB Link comes in one ARM64 Debian package. Its systemd service starts at
 boot, and the app opens without a password prompt when the service is running.
 USB Ethernet starts when you press **S**.
 
-Download the `packages` artifact from a successful GitHub Actions build, or
+Download the `usb-link_*_arm64.deb` file from a successful GitHub Actions build, or
 build the package locally with `dpkg-deb` installed:
 
 ```sh
 sh packaging/build-deb.sh
 ```
 
-USB Link has its own Debian package ID, `usb-link`. It conflicts with
-the old `mountable` package because both control the same USB device
-controller. If you have the old app, stop USB networking or unmount the drive
-in that app before installing. APT will propose removing `mountable`. Your
-existing disk images in `/srv/mountable` are preserved. If USB Link asks you
-to reboot after installing, restart the Cardputer to clear the previous
-Mountable USB mode before pressing **S** again.
+Stop any other app presenting storage or Ethernet over USB before pressing
+**S**. If the other app is gone and its gadget is still active, reboot the
+Cardputer to release the USB controller.
 
 Copy the package to the Cardputer Zero and run:
 
 ```sh
-sudo apt install ./usb-link_0.1.6_arm64.deb
+sudo apt install ./usb-link_0.1.7_arm64.deb
 ```
 
 ## Connect and disconnect
 
 1. Set the left-side Host/Slave switch to **Slave**.
 2. Connect the host to **USB-C2** with a data cable.
-3. Open **USB Link**, and press **S**.
+3. Open **USB Link** and press **S**.
 4. Press **X** in USB Link to stop USB Ethernet and restore the gadgets and ADB
    services that were paused. **Esc** closes the app while leaving USB Ethernet
    running.

@@ -99,6 +99,11 @@ class UsbNetTests(unittest.TestCase):
         foreign = usbnet.GADGETS / "foreign"
         foreign.mkdir()
         (foreign / "UDC").write_text("test.udc\n")
+        adb = foreign / "functions" / "ffs.adb"
+        adb.mkdir(parents=True)
+        conf = foreign / "configs" / "c.1"
+        conf.mkdir(parents=True)
+        (conf / adb.name).symlink_to(adb)
         usbnet.up()
         self.assertEqual((foreign / "UDC").read_text().strip(), "")
         self.pid_file.write_text("12345\n")
@@ -118,16 +123,24 @@ class UsbNetTests(unittest.TestCase):
             call(["systemctl", "start", "cardputer-adb-hotplug.service"]),
         ])
 
-    def test_bound_legacy_gadgets_are_left_alone(self):
-        for name in ("mountable", "mountable_net"):
+    def test_bound_data_gadgets_are_left_alone(self):
+        external = usbnet.GADGETS / "external"
+        conf = external / "configs" / "c.1"
+        conf.mkdir(parents=True)
+        udc = external / "UDC"
+        udc.write_text("test.udc\n")
+
+        for name in ("mass_storage.usb0", "ncm.usb0", "ecm.usb0"):
             with self.subTest(name=name):
-                legacy_udc = usbnet.GADGETS / name / "UDC"
-                legacy_udc.parent.mkdir()
-                legacy_udc.write_text("test.udc\n")
-                with self.assertRaisesRegex(usbnet.UsbNetError, "Reboot to release the old Mountable"):
+                function = external / "functions" / name
+                function.mkdir(parents=True)
+                link = conf / name
+                link.symlink_to(function)
+                with self.assertRaisesRegex(usbnet.UsbNetError, "Stop the other USB gadget"):
                     usbnet.up()
-                self.assertEqual(legacy_udc.read_text(), "test.udc\n")
-                legacy_udc.unlink()
+                self.assertEqual(udc.read_text(), "test.udc\n")
+                self.assertTrue(link.is_symlink())
+                link.unlink()
         self.assertFalse(usbnet.GADGET.exists())
         self.net_run.assert_not_called()
         self.gadget_run.assert_not_called()

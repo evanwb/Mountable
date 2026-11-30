@@ -34,11 +34,11 @@ def find_udc():
 
 
 def host_devices(udc):
-    """Devices on the USB bus of the controller that acts as the drive.
+    """Devices on the USB bus of the gadget controller.
 
     The Cardputer Zero's internal hub is only connected to that controller
     when the Host/Slave switch is set to Host, so any device here means the
-    port cannot act as a drive. Other controllers are left out: boards such as
+    port cannot act as a USB peripheral. Other controllers are left out: boards such as
     the Raspberry Pi 4 have their USB-A ports on a separate one.
     """
     found = []
@@ -63,6 +63,18 @@ def _run(argv):
 
 def _systemctl(*args):
     return _run(["systemctl", *args]) == 0
+
+
+def data_gadget_bound(udc):
+    """Whether a bound gadget exposes storage or an Ethernet function."""
+    data_functions = ("mass_storage.", "ncm.", "ecm.", "ecm_subset.", "rndis.", "eem.")
+    for udc_file in GADGETS.glob("*/UDC"):
+        if _read(udc_file) != udc:
+            continue
+        for function in udc_file.parent.glob("configs/*/*"):
+            if function.is_symlink() and function.name.startswith(data_functions):
+                return True
+    return False
 
 
 def pause_others(udc):

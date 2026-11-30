@@ -3,8 +3,6 @@ set -e
 
 case "$1" in
     install|upgrade)
-        # APT may already have removed Mountable. Leave any legacy gadget
-        # alone and let USB Link's Start action guard the controller.
         udc=/sys/kernel/config/usb_gadget/usb_link/UDC
         if [ -r "$udc" ] && [ -n "$(cat "$udc")" ]; then
             echo "Stop USB Ethernet in USB Link before installing this package." >&2

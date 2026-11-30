@@ -1,6 +1,5 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: Mountable
-Source: https://github.com/s0liton/Mountable
+Upstream-Name: USB Link
 
 Files: *
 Copyright: 2026 Pedro Santos
