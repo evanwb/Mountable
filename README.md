@@ -64,6 +64,20 @@ Flip it towards the top of the device. This is REQUIRED.
 
 Place your own images in `/srv/mountable/images` or just download them from the provided catalog.
 
+### USB network
+
+Set the left-side Host/Slave switch to **Slave** and connect your computer to
+**USB-C2** with a USB data cable. Open **USB network** in Mountable and press
+**S** to start. The Cardputer Zero presents a USB Ethernet interface at
+`10.55.0.1`, and the computer gets `10.55.0.2` by DHCP. The link works without
+Wi-Fi, ADB, or the internal Ethernet chip, and leaves the computer's default
+route and DNS settings alone.
+
+USB networking keeps running after you close Mountable. Reopen **USB network**
+and press **X** to stop it. USB networking and drive mounting share the USB
+controller, so unmount any drive before starting the network and stop the
+network before mounting a drive.
+
 ### Access
 
 Mountable is for the device's administrators. The app can be used by members of
