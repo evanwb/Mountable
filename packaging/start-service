@@ -3,7 +3,7 @@
 # service is not running, after asking for the device password.
 set -eu
 
-UNIT=mountable.service
+UNIT=usb-link.service
 
 # The full build ships the unit (and normally has it running already). This
 # also covers a service that was started from the app and is still up.
@@ -14,12 +14,12 @@ fi
 # Otherwise run it for as long as it is needed: it stops by itself once the
 # app has closed and USB Ethernet is down. The user who gave the
 # password owns the service's socket, so the app can use it.
-set -- /usr/bin/python3 -m mountable.daemon --exit-when-idle
+set -- /usr/bin/python3 -m usb_link.daemon --exit-when-idle
 if [ -n "${SUDO_UID:-}" ]; then
     set -- "$@" --owner "$SUDO_UID"
 fi
 exec systemd-run --quiet --collect --unit="$UNIT" \
     --description="USB Link service" \
-    -p RuntimeDirectory=mountable -p RuntimeDirectoryPreserve=yes \
-    -E PYTHONPATH=/usr/lib/mountable -E PYTHONUNBUFFERED=1 \
+    -p RuntimeDirectory=usb-link -p RuntimeDirectoryPreserve=yes \
+    -E PYTHONPATH=/usr/lib/usb-link -E PYTHONUNBUFFERED=1 \
     "$@"

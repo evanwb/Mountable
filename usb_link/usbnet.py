@@ -9,10 +9,10 @@ from pathlib import Path
 from . import gadget
 from .config import RUN_DIR
 
-CONFIGFS = Path(os.environ.get("MOUNTABLE_CONFIGFS", "/sys/kernel/config"))
-UDC_DIR = Path(os.environ.get("MOUNTABLE_UDC_DIR", "/sys/class/udc"))
-NET_CLASS = Path(os.environ.get("MOUNTABLE_NET_CLASS", "/sys/class/net"))
-GADGET_NAME = "mountable_net"
+CONFIGFS = Path(os.environ.get("USB_LINK_CONFIGFS", "/sys/kernel/config"))
+UDC_DIR = Path(os.environ.get("USB_LINK_UDC_DIR", "/sys/class/udc"))
+NET_CLASS = Path(os.environ.get("USB_LINK_NET_CLASS", "/sys/class/net"))
+GADGET_NAME = "usb_link"
 DEVICE_IP = "10.55.0.1"
 HOST_IP = "10.55.0.2"
 PREFIX = 24
@@ -103,8 +103,9 @@ def _create_gadget():
 
 
 def up() -> dict:
-    if gadget._read(GADGETS / "mountable" / "UDC"):
-        raise UsbNetError("A drive from the previous build is still attached.")
+    for previous in ("mountable", "mountable_net"):
+        if gadget._read(GADGETS / previous / "UDC"):
+            raise UsbNetError("An older Mountable USB mode is still active.")
     if status()["up"]:
         raise UsbNetError("USB network is already up.")
     udc = gadget.find_udc()

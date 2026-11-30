@@ -4,8 +4,8 @@ import grp
 import os
 from pathlib import Path
 
-RUN_DIR = Path(os.environ.get("MOUNTABLE_RUN_DIR", "/run/mountable"))
-SOCKET_PATH = RUN_DIR / "mountable.sock"
+RUN_DIR = Path(os.environ.get("USB_LINK_RUN_DIR", "/run/usb-link"))
+SOCKET_PATH = RUN_DIR / "usb-link.sock"
 START_HELPER = Path(__file__).resolve().parent.parent / "start-service"
 ACCESS_GROUP = "sudo"
 

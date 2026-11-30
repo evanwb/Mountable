@@ -74,14 +74,14 @@ class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="mountable.daemon", description="USB Link service")
+    parser = argparse.ArgumentParser(prog="usb_link.daemon", description="USB Link service")
     parser.add_argument("--exit-when-idle", action="store_true",
                         help="stop once the app has closed and USB network is down")
     parser.add_argument("--owner", type=int, metavar="UID", default=0,
                         help="user who may use the service without being in the access group")
     args = parser.parse_args()
     if os.geteuid() != 0:
-        sys.exit("mountable service must run as root")
+        sys.exit("USB Link service must run as root")
     gid = access_gid()
     if gid is None:
         print(f"group {ACCESS_GROUP} does not exist: only root and the owner can use the service",

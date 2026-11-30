@@ -5,9 +5,9 @@ Wants=sys-kernel-config.mount
 
 [Service]
 Type=simple
-Environment=PYTHONPATH=/usr/lib/mountable PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 -m mountable.daemon
-RuntimeDirectory=mountable
+Environment=PYTHONPATH=/usr/lib/usb-link PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m usb_link.daemon
+RuntimeDirectory=usb-link
 # Preserve the handoff record so the service can restore ADB after a restart.
 RuntimeDirectoryPreserve=yes
 Restart=on-failure

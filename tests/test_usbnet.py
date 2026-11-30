@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import call, patch
 
-from mountable import gadget, usbnet
+from usb_link import gadget, usbnet
 
 
 class UsbNetTests(unittest.TestCase):
@@ -16,9 +16,9 @@ class UsbNetTests(unittest.TestCase):
         self.addCleanup(importlib.reload, usbnet)
         self.addCleanup(importlib.reload, gadget)
         self.enterContext(patch.dict(os.environ, {
-            "MOUNTABLE_CONFIGFS": str(root / "config"),
-            "MOUNTABLE_UDC_DIR": str(root / "udc"),
-            "MOUNTABLE_NET_CLASS": str(root / "net"),
+            "USB_LINK_CONFIGFS": str(root / "config"),
+            "USB_LINK_UDC_DIR": str(root / "udc"),
+            "USB_LINK_NET_CLASS": str(root / "net"),
         }))
         importlib.reload(gadget)
         importlib.reload(usbnet)
@@ -118,13 +118,16 @@ class UsbNetTests(unittest.TestCase):
             call(["systemctl", "start", "cardputer-adb-hotplug.service"]),
         ])
 
-    def test_bound_legacy_drive_is_left_alone(self):
-        legacy_udc = usbnet.GADGETS / "mountable" / "UDC"
-        legacy_udc.parent.mkdir()
-        legacy_udc.write_text("test.udc\n")
-        with self.assertRaisesRegex(usbnet.UsbNetError, "drive from the previous build is still attached"):
-            usbnet.up()
-        self.assertEqual(legacy_udc.read_text(), "test.udc\n")
+    def test_bound_legacy_gadgets_are_left_alone(self):
+        for name in ("mountable", "mountable_net"):
+            with self.subTest(name=name):
+                legacy_udc = usbnet.GADGETS / name / "UDC"
+                legacy_udc.parent.mkdir()
+                legacy_udc.write_text("test.udc\n")
+                with self.assertRaisesRegex(usbnet.UsbNetError, "Mountable USB mode is still active"):
+                    usbnet.up()
+                self.assertEqual(legacy_udc.read_text(), "test.udc\n")
+                legacy_udc.unlink()
         self.assertFalse(usbnet.GADGET.exists())
         self.net_run.assert_not_called()
         self.gadget_run.assert_not_called()

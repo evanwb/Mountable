@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - name: Check Python sources and gadget lifecycle
         run: |
-          python3 -m compileall -q mountable
+          python3 -m compileall -q usb_link
           python3 -m unittest discover -s tests -t . -v
       - name: Build Cardputer Zero packages
         run: |

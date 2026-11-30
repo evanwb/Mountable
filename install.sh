@@ -9,16 +9,9 @@ set -eu
 [ "$(id -u)" -eq 0 ] || { echo "run as root: sudo $0" >&2; exit 1; }
 cd "$(dirname "$0")"
 
-# Earlier versions of this script copied files into place without a package.
-if [ -d /opt/mountable ]; then
-    systemctl disable --now mountable.service >/dev/null 2>&1 || true
-    rm -rf /opt/mountable
-    rm -f /etc/systemd/system/mountable.service
-fi
-
 OUTDIR=$(mktemp -d)
 trap 'rm -rf "$OUTDIR"' EXIT
 chmod 755 "$OUTDIR"
 DEB=$(OUTDIR=$OUTDIR packaging/build-deb.sh "${1:-full}")
-apt-get install -y --reinstall --allow-downgrades -o Dpkg::Options::=--force-confold "$DEB"
+apt-get install --reinstall --allow-downgrades -o Dpkg::Options::=--force-confold "$DEB"
 echo "USB Link installed. Open the app to start USB Ethernet."

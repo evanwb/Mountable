@@ -3,15 +3,15 @@ set -e
 
 if [ "$1" = remove ]; then
     if [ -d /run/systemd/system ]; then
-        systemctl stop mountable.service >/dev/null 2>&1 || true
+        systemctl stop usb-link.service >/dev/null 2>&1 || true
     fi
     # Run teardown even when the service is no longer reachable.
-    PYTHONPATH=/usr/lib/mountable python3 -c 'from mountable.usbnet import down; down()'
+    PYTHONPATH=/usr/lib/usb-link python3 -c 'from usb_link.usbnet import down; down()'
     if [ -d /run/systemd/system ]; then
-        systemctl disable mountable.service >/dev/null 2>&1 || true
+        systemctl disable usb-link.service >/dev/null 2>&1 || true
     fi
 fi
 
 # Bytecode compiled at install time is not part of the package.
-find /usr/lib/mountable -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+find /usr/lib/usb-link -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 exit 0

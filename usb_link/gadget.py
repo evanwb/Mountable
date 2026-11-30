@@ -6,8 +6,8 @@ from pathlib import Path
 
 from .config import RUN_DIR
 
-CONFIGFS = Path(os.environ.get("MOUNTABLE_CONFIGFS", "/sys/kernel/config"))
-UDC_DIR = Path(os.environ.get("MOUNTABLE_UDC_DIR", "/sys/class/udc"))
+CONFIGFS = Path(os.environ.get("USB_LINK_CONFIGFS", "/sys/kernel/config"))
+UDC_DIR = Path(os.environ.get("USB_LINK_UDC_DIR", "/sys/class/udc"))
 GADGETS = CONFIGFS / "usb_gadget"
 PAUSED = RUN_DIR / "paused-gadgets"
 

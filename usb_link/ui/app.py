@@ -302,7 +302,7 @@ class App:
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="mountable", description="USB Link user interface")
+    parser = argparse.ArgumentParser(prog="usb-link", description="USB Link user interface")
     parser.add_argument("--keys", help="comma-separated keys to replay, then exit (for testing)")
     parser.add_argument("--image", help="write the last frame to this file instead of the screen")
     args = parser.parse_args()

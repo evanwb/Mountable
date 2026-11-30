@@ -2,7 +2,7 @@
 Type=Application
 Name=USB Link
 Comment=Connect to the Cardputer Zero over USB Ethernet
-Exec=/usr/bin/mountable
+Exec=/usr/bin/usb-link
 Icon=/usr/share/APPLaunch/share/images/usb-link.png
 Terminal=false
 Categories=Utility;

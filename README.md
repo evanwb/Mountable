@@ -18,15 +18,17 @@ sh packaging/build-deb.sh store
 sh packaging/build-deb.sh full
 ```
 
-If you already have Mountable or USB Link installed, stop USB networking or unmount its
-drive in the existing app before upgrading. This package uses the same package
-name. It leaves existing disk images in `/srv/mountable`.
+USB Link has its own Debian package ID, `usb-link`. It conflicts with
+the old `mountable` package because both control the same USB device
+controller. If you have the old app, stop USB networking or unmount the drive
+in that app before installing. APT will propose removing `mountable`. Your
+existing disk images in `/srv/mountable` are preserved.
 
 Copy the chosen package from `dist/` to the Cardputer Zero. For the store
 build, run:
 
 ```sh
-sudo apt install ./mountable_0.1.3_arm64.deb
+sudo apt install ./usb-link_0.1.4_arm64.deb
 ```
 
 ## Connect and disconnect
