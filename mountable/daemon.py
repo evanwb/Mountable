@@ -1,13 +1,13 @@
 """The Mountable service.
 
-Runs as root and owns everything that outlives the UI: the mounted image and
-running downloads. Clients send one JSON request per connection over a Unix
+Runs as root and owns everything that outlives the UI: the mounted image,
+USB networking and running downloads. Clients send one JSON request per connection over a Unix
 socket and get one JSON reply. The socket is open to root, the access group
 and the user who started the service from the app.
 
 It runs either all the time as a system service, or only while it is needed:
 started by the app with --exit-when-idle, it stops once the app has closed
-and nothing is mounted or downloading.
+and no USB mode or download is active.
 """
 
 import argparse
@@ -19,12 +19,13 @@ import sys
 import threading
 import time
 
-from . import catalog, drive, gadget, images, updates
+from . import catalog, drive, gadget, images, updates, usbnet
 from .config import (ACCESS_GROUP, CHOICES, IMAGES_DIR, RUN_DIR, SHARED_DIR, SOCKET_PATH,
                      access_gid, load_settings, save_setting)
 from .downloads import ACTIVE, DownloadManager, verified_files
 
 downloads = DownloadManager()
+_usb_lock = threading.Lock()
 
 
 def _catalog_entry(entry_id):
@@ -46,6 +47,7 @@ def _auto_unmount_in(settings):
 def cmd_status(_):
     settings = load_settings()
     state = gadget.status()
+    state["net"] = usbnet.status()
     state["free"] = shutil.disk_usage(IMAGES_DIR).free
     state["downloads"] = downloads.list()
     state["images_dir"] = str(IMAGES_DIR)
@@ -64,24 +66,41 @@ def cmd_images(_):
 
 def cmd_mount(request):
     """Mount an image by name, the files drive alone ("files_only"), or both."""
-    settings = load_settings()
-    path = mode = None
-    writable = False
-    if not request.get("files_only"):
-        path = images.resolve(request["name"])
-        mode = request.get("mode") or images.default_mode(path)
-        if mode not in ("disk", "cdrom"):
-            raise ValueError("invalid mode")
-        writable = bool(request.get("writable"))
-    files = None
-    if request.get("files_only") or settings["files_drive"]:
-        files = drive.ensure(settings["files_drive_format"], settings["files_drive_size_mb"])
-        drive.detach()   # a computer is about to own the filesystem
-    try:
-        return gadget.mount(path, mode or "disk", writable, files)
-    except gadget.GadgetError:
-        _sync_shared_folder()
-        raise
+    with _usb_lock:
+        if usbnet.status()["up"]:
+            raise usbnet.UsbNetError("USB network is up. Stop it before mounting a drive.")
+        settings = load_settings()
+        path = mode = None
+        writable = False
+        if not request.get("files_only"):
+            path = images.resolve(request["name"])
+            mode = request.get("mode") or images.default_mode(path)
+            if mode not in ("disk", "cdrom"):
+                raise ValueError("invalid mode")
+            writable = bool(request.get("writable"))
+        files = None
+        if request.get("files_only") or settings["files_drive"]:
+            files = drive.ensure(settings["files_drive_format"], settings["files_drive_size_mb"])
+            drive.detach()   # a computer is about to own the filesystem
+        try:
+            return gadget.mount(path, mode or "disk", writable, files)
+        except gadget.GadgetError:
+            _sync_shared_folder()
+            raise
+
+
+def cmd_net_status(_):
+    return usbnet.status()
+
+
+def cmd_net_up(_):
+    with _usb_lock:
+        return usbnet.up()
+
+
+def cmd_net_down(_):
+    with _usb_lock:
+        return usbnet.down()
 
 
 def _sync_shared_folder():
@@ -97,9 +116,13 @@ def _sync_shared_folder():
 
 
 def cmd_unmount(_):
-    state = gadget.unmount()
-    _sync_shared_folder()
-    return state
+    with _usb_lock:
+        # A redundant unmount must leave the network gadget's paused units alone.
+        if usbnet.status()["up"]:
+            return gadget.status()
+        state = gadget.unmount()
+        _sync_shared_folder()
+        return state
 
 
 def cmd_keep(_):
@@ -230,9 +253,10 @@ def _auto_unmounter():
     while True:
         time.sleep(5)
         try:
-            if gadget.mounted() and _auto_unmount_in(load_settings()) == 0:
-                gadget.unmount()
-                _sync_shared_folder()
+            with _usb_lock:
+                if gadget.mounted() and _auto_unmount_in(load_settings()) == 0:
+                    gadget.unmount()
+                    _sync_shared_folder()
         except (gadget.GadgetError, OSError):
             pass
 
@@ -242,7 +266,7 @@ COMMANDS = {
 }
 
 
-IDLE_EXIT = 90   # seconds with no app, mount or download before stopping
+IDLE_EXIT = 90   # seconds with no app, USB mode or download before stopping
 _last_request = time.monotonic()
 
 
@@ -250,7 +274,9 @@ def _exit_when_idle(server):
     global _last_request
     while True:
         time.sleep(15)
-        if gadget.mounted() or any(d["state"] in ACTIVE for d in downloads.list()):
+        with _usb_lock:
+            usb_busy = gadget.mounted() or usbnet.status()["up"]
+        if usb_busy or any(d["state"] in ACTIVE for d in downloads.list()):
             _last_request = time.monotonic()
         elif time.monotonic() - _last_request > IDLE_EXIT:
             server.shutdown()
@@ -265,7 +291,7 @@ class Handler(socketserver.StreamRequestHandler):
             request = json.loads(self.rfile.readline(65536))
             reply = {"ok": True, **COMMANDS[request["cmd"]](request)}
         except (ValueError, KeyError, TypeError, OSError,
-                gadget.GadgetError, catalog.CatalogError, drive.DriveError) as e:
+                gadget.GadgetError, catalog.CatalogError, drive.DriveError, usbnet.UsbNetError) as e:
             reply = {"ok": False, "error": str(e) or type(e).__name__}
         try:
             self.wfile.write(json.dumps(reply).encode() + b"\n")
@@ -280,7 +306,7 @@ class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
 def main():
     parser = argparse.ArgumentParser(prog="mountable.daemon", description="Mountable service")
     parser.add_argument("--exit-when-idle", action="store_true",
-                        help="stop once the app has closed and nothing is mounted or downloading")
+                        help="stop once the app has closed and no USB mode or download is active")
     parser.add_argument("--owner", type=int, metavar="UID", default=0,
                         help="user who may use the service without being in the access group")
     args = parser.parse_args()
