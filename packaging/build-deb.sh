@@ -63,7 +63,7 @@ Maintainer: Pedro Santos <8346634+s0liton@users.noreply.github.com>
 Section: utils
 Priority: optional
 Installed-Size: $SIZE
-Depends: python3 (>= 3.9), python3-pygame, python3-evdev, fonts-dejavu-core, dosfstools, kmod, systemd, sudo
+Depends: python3 (>= 3.9), python3-pygame, python3-evdev, fonts-dejavu-core, dosfstools, kmod, systemd, sudo, dnsmasq-base
 Recommends: exfatprogs
 Homepage: https://github.com/s0liton/Mountable
 Description: Present disk images over USB as a bootable drive
