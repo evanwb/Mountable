@@ -1,0 +1,31 @@
+name: Build Debian packages
+
+on:
+  push:
+    branches: [main, usb-ethernet-only]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check Python sources and gadget lifecycle
+        run: |
+          python3 -m compileall -q mountable
+          python3 -m unittest discover -s tests -t . -v
+      - name: Build Cardputer Zero packages
+        run: |
+          sh packaging/build-deb.sh store
+          sh packaging/build-deb.sh full
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: dist/*.deb
+          if-no-files-found: error

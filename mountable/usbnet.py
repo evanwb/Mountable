@@ -103,8 +103,8 @@ def _create_gadget():
 
 
 def up() -> dict:
-    if gadget.mounted():
-        raise UsbNetError("A drive is mounted. Unmount it before starting USB network.")
+    if gadget._read(GADGETS / "mountable" / "UDC"):
+        raise UsbNetError("A drive from the previous build is still attached.")
     if status()["up"]:
         raise UsbNetError("USB network is already up.")
     udc = gadget.find_udc()

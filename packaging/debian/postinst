@@ -8,8 +8,7 @@ if [ "$1" = configure ]; then
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload
         if [ -e "/usr/lib/systemd/system/$UNIT" ]; then
-            # Full build: the service runs all the time. A mounted image
-            # stays mounted across the restart.
+            # Full build: the service runs all the time.
             systemctl enable "$UNIT" >/dev/null 2>&1 || true
             systemctl restart "$UNIT" || true
         else

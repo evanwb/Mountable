@@ -21,4 +21,4 @@ trap 'rm -rf "$OUTDIR"' EXIT
 chmod 755 "$OUTDIR"
 DEB=$(OUTDIR=$OUTDIR packaging/build-deb.sh "${1:-full}")
 apt-get install -y --reinstall --allow-downgrades -o Dpkg::Options::=--force-confold "$DEB"
-echo "Mountable installed. Images go in /srv/mountable/images."
+echo "Mountable installed. Open the app to start USB Ethernet."

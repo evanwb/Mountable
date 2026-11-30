@@ -1,3 +1,3 @@
-"""Mountable: present disk images over USB as a bootable drive."""
+"""Mountable: direct USB Ethernet for the Cardputer Zero."""
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"

@@ -1,96 +1,50 @@
-# Mountable
+# Mountable USB Ethernet
 
-Turns a Cardputer Zero into a dynamic USB drive that can present any disk image.
-You can add your own images to your SD card or download from the provided list of image
-sources. It mounts your image as a USB drive or emulates a CD drive for older
-equipment. If you need to transfer additional files, you can enable a "files" USB drive
-that mounts alongside your image for your drivers, keys, apps, whatever really.
-
-# Features
-
-- Mount ISOs and raw disk images as a USB disk or CD-ROM, read-only or writable
-- Download images from a built-in and growing catalog, verified by SHA-256
-- Mounts and downloads keep running after you leave the app
-- On-screen guidance when the Host/Slave switch is in the wrong position
-
-## Screenshots
-
-![Home screen](packaging/store/screenshots/1-home.png)
-![Connection page with a mounted image](packaging/store/screenshots/2-connect.png)
-![Image catalog](packaging/store/screenshots/4-catalog.png)
-
-## Speed
-
-Expect reads of about 20 MB/s, roughly what an ordinary USB 2.0 flash drive
-gives. Reading a whole 6 GB image takes about five minutes, but a live boot only
-reads the parts it needs.
-
-The limit is the microSD card, not the USB port. A PC read an image from
-Mountable at 21.9 MB/s, and reading the same image directly on the device gave
-20.4 to 20.7 MB/s. USB 2.0 drives usually manage 30 to 40 MB/s.
-
-Writes, to a writable image or the files drive, also go to the microSD card and
-are limited by it.
+Mountable gives the Cardputer Zero a direct Ethernet link over USB-C2 without
+Wi-Fi, ADB, or the internal Ethernet chip. The Cardputer Zero uses
+`10.55.0.1/24` and DHCP assigns `10.55.0.2` to the connected host. The host
+keeps its existing default route and DNS settings.
 
 ## Install
 
-The easiest way to get started is to download it from the Cardputer Zero store. 
-The shortcode is MTBL.
+This branch builds two ARM64 Debian packages. Use the store build for the
+password prompt when the app needs to start its service. The full build runs
+the service as a systemd unit. You can download both from the workflow's
+`packages` artifact when a GitHub Actions build is available, or build them
+with `dpkg-deb` installed:
 
-Each release has two packages on the
-[releases page](https://github.com/s0liton/Mountable/releases):
+```sh
+sh packaging/build-deb.sh store
+sh packaging/build-deb.sh full
+```
 
-- `mountable_<version>_arm64.deb` is the store build. Controlling the USB port
-  needs administrator rights, so the app asks for the device password when it
-  opens.
-- `mountable-full_<version>_arm64.deb` is the root build. It installs the
-  service to run all the time as root, so no password prompts.
+If another Mountable build is installed, stop USB networking or unmount its
+drive in the existing app before upgrading. This package uses the same package
+name. It leaves existing disk images in `/srv/mountable`.
 
-To install a downloaded package on the device:
+Copy the chosen package from `dist/` to the Cardputer Zero. For the store
+build, run:
 
-    sudo apt install ./mountable_<version>_arm64.deb
+```sh
+sudo apt install ./mountable_0.1.2_arm64.deb
+```
 
-To remove it:
+## Connect and disconnect
 
-    sudo apt remove mountable
+1. Set the left-side Host/Slave switch to **Slave**.
+2. Connect the host to **USB-C2** with a data cable.
+3. Open **Mountable**, enter the device password if prompted, and press **S**.
+4. Press **X** in Mountable to stop USB Ethernet and restore the gadgets and ADB
+   services that were paused. **Esc** closes the app while leaving USB Ethernet
+   running.
 
-Removing the app leaves your images in `/srv/mountable`.
+The screen distinguishes a started gadget waiting for a cable from a
+configured USB connection. If the host supports the gadget's Ethernet
+function, it receives its address by DHCP.
 
-## Use
-
-You will need to switch your Cardputer Zero into USB device mode. If you look at the USB-A port
-on the left side of the device, there is a tiny little switch above the port. 
-Flip it towards the top of the device. This is REQUIRED.
-
-Place your own images in `/srv/mountable/images` or just download them from the provided catalog.
-
-### USB network
-
-Set the left-side Host/Slave switch to **Slave** and connect your computer to
-**USB-C2** with a USB data cable. Open **USB network** in Mountable and press
-**S** to start. The Cardputer Zero presents a USB Ethernet interface at
-`10.55.0.1`, and the computer gets `10.55.0.2` by DHCP. The link works without
-Wi-Fi, ADB, or the internal Ethernet chip, and leaves the computer's default
-route and DNS settings alone.
-
-USB networking keeps running after you close Mountable. Reopen **USB network**
-and press **X** to stop it. USB networking and drive mounting share the USB
-controller, so unmount any drive before starting the network and stop the
-network before mounting a drive.
-
-### Access
-
-Mountable is for the device's administrators. The app can be used by members of
-the `sudo` group and by whoever typed the password to start it, and members of
-the `sudo` group can copy images into `/srv/mountable/images`.
-
-### Other operating systems
-
-Mountable needs the USB port in device mode, which Raspberry Pi OS and images
-based on it leave off. The app says so on its home screen. To turn it on, add
-this line under `[all]` in `/boot/firmware/config.txt` and restart:
-
-    dtoverlay=dwc2
+USB device mode must be available. On Raspberry Pi OS builds that leave it
+off, enable `dtoverlay=dwc2` under `[all]` in
+`/boot/firmware/config.txt` and reboot.
 
 ## License
 

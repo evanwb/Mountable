@@ -32,10 +32,9 @@ chmod 755 "$STAGE"
 LIB=$STAGE/usr/lib/$PACKAGE
 LAUNCHER=$STAGE/usr/share/APPLaunch
 
-install -d "$LIB/mountable/ui" "$LIB/catalog"
+install -d "$LIB/mountable/ui"
 install -m 644 mountable/*.py "$LIB/mountable/"
 install -m 644 mountable/ui/*.py "$LIB/mountable/ui/"
-install -m 644 catalog/catalog.json "$LIB/catalog/"
 
 install -m 755 packaging/start-service "$LIB/start-service"
 install -D -m 755 packaging/mountable "$STAGE/usr/bin/mountable"
@@ -46,14 +45,8 @@ install -D -m 644 packaging/mountable.desktop "$LAUNCHER/applications/mountable.
 install -D -m 644 packaging/mountable.png "$LAUNCHER/share/images/mountable.png"
 install -D -m 644 packaging/debian/copyright "$STAGE/usr/share/doc/$PACKAGE/copyright"
 
-# Settings start empty; the app fills the file in as they are changed.
-install -d "$STAGE/etc/mountable"
-echo '{}' > "$STAGE/etc/mountable/config.json"
-chmod 644 "$STAGE/etc/mountable/config.json"
-
 install -d "$STAGE/DEBIAN"
-install -m 755 packaging/debian/postinst packaging/debian/prerm packaging/debian/postrm "$STAGE/DEBIAN/"
-echo /etc/mountable/config.json > "$STAGE/DEBIAN/conffiles"
+install -m 755 packaging/debian/preinst packaging/debian/postinst packaging/debian/prerm packaging/debian/postrm "$STAGE/DEBIAN/"
 SIZE=$(du -sk --exclude=DEBIAN "$STAGE" | cut -f1)
 cat > "$STAGE/DEBIAN/control" <<CONTROL
 Package: $PACKAGE
@@ -63,13 +56,11 @@ Maintainer: Pedro Santos <8346634+s0liton@users.noreply.github.com>
 Section: utils
 Priority: optional
 Installed-Size: $SIZE
-Depends: python3 (>= 3.9), python3-pygame, python3-evdev, fonts-dejavu-core, dosfstools, kmod, systemd, sudo, dnsmasq-base
-Recommends: exfatprogs
+Depends: python3 (>= 3.9), python3-pygame, python3-evdev, fonts-dejavu-core, iproute2, kmod, systemd, sudo, dnsmasq-base
 Homepage: https://github.com/s0liton/Mountable
-Description: Present disk images over USB as a bootable drive
- Turns a Cardputer Zero into a USB drive that can present any ISO or disk
- image, so a computer can boot from it. Images can be downloaded on the
- device from a built-in catalog and are verified by SHA-256.
+Description: Direct USB Ethernet for the Cardputer Zero
+ Creates a private USB Ethernet link using the Cardputer Zero's USB-C2
+ port, with DHCP for the connected computer.
 CONTROL
 
 mkdir -p "$OUTDIR"

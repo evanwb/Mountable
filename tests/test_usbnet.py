@@ -118,6 +118,17 @@ class UsbNetTests(unittest.TestCase):
             call(["systemctl", "start", "cardputer-adb-hotplug.service"]),
         ])
 
+    def test_bound_legacy_drive_is_left_alone(self):
+        legacy_udc = usbnet.GADGETS / "mountable" / "UDC"
+        legacy_udc.parent.mkdir()
+        legacy_udc.write_text("test.udc\n")
+        with self.assertRaisesRegex(usbnet.UsbNetError, "drive from the previous build is still attached"):
+            usbnet.up()
+        self.assertEqual(legacy_udc.read_text(), "test.udc\n")
+        self.assertFalse(usbnet.GADGET.exists())
+        self.net_run.assert_not_called()
+        self.gadget_run.assert_not_called()
+
     def test_second_up_is_refused(self):
         state = usbnet.up()
         self.net_run.reset_mock()
