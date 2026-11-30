@@ -109,9 +109,6 @@ def up() -> dict:
     if not udc or gadget.host_devices(udc):
         raise UsbNetError("Set the Host/Slave switch to Slave and plug the cable into USB-C2.")
 
-    if gadget.data_gadget_bound(udc):
-        raise UsbNetError("Stop the other USB gadget or reboot.")
-
     # An unbound tree can be left behind if the service was interrupted.
     if GADGET.exists() or PID_FILE.exists():
         down()

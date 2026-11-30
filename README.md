@@ -18,21 +18,19 @@ build the package locally with `dpkg-deb` installed:
 sh packaging/build-deb.sh
 ```
 
-Stop any other app presenting storage or Ethernet over USB before pressing
-**S**. If the other app is gone and its gadget is still active, reboot the
-Cardputer to release the USB controller.
-
 Copy the package to the Cardputer Zero and run:
 
 ```sh
-sudo apt install ./usb-link_0.1.7_arm64.deb
+sudo apt install ./usb-link_0.1.8_arm64.deb
 ```
 
 ## Connect and disconnect
 
 1. Set the left-side Host/Slave switch to **Slave**.
 2. Connect the host to **USB-C2** with a data cable.
-3. Open **USB Link** and press **S**.
+3. Open **USB Link** and press **S**. USB Link checks for Slave mode, then
+   pauses other gadgets on that controller before starting Ethernet. Eject
+   any drive currently presented to the host before switching.
 4. Press **X** in USB Link to stop USB Ethernet and restore the gadgets and ADB
    services that were paused. **Esc** closes the app while leaving USB Ethernet
    running.

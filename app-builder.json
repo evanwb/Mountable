@@ -1,7 +1,7 @@
 {
   "app_name": "USB Link",
   "package_name": "usb-link",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Direct USB Ethernet for the Cardputer Zero",
   "store": {
     "summary": "Direct USB Ethernet for the Cardputer Zero",

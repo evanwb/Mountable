@@ -123,12 +123,24 @@ class UsbNetTests(unittest.TestCase):
             call(["systemctl", "start", "cardputer-adb-hotplug.service"]),
         ])
 
-    def test_bound_data_gadgets_are_left_alone(self):
+    def test_bound_storage_and_network_gadgets_are_paused_and_restored(self):
         external = usbnet.GADGETS / "external"
         conf = external / "configs" / "c.1"
         conf.mkdir(parents=True)
         udc = external / "UDC"
         udc.write_text("test.udc\n")
+        other_controller = usbnet.GADGETS / "other"
+        other_controller.mkdir()
+        other_udc = other_controller / "UDC"
+        other_udc.write_text("other.udc\n")
+
+        write = gadget._write
+
+        def verify_handoff(path, value):
+            if path == usbnet.GADGET / "UDC" and value:
+                self.assertEqual(udc.read_text().strip(), "")
+                self.gadget_run.assert_any_call(["systemctl", "stop", "adbd.service"])
+            write(path, value)
 
         for name in ("mass_storage.usb0", "ncm.usb0", "ecm.usb0"):
             with self.subTest(name=name):
@@ -136,11 +148,33 @@ class UsbNetTests(unittest.TestCase):
                 function.mkdir(parents=True)
                 link = conf / name
                 link.symlink_to(function)
-                with self.assertRaisesRegex(usbnet.UsbNetError, "Stop the other USB gadget"):
-                    usbnet.up()
-                self.assertEqual(udc.read_text(), "test.udc\n")
+                with patch.object(gadget, "_write", side_effect=verify_handoff):
+                    self.assertTrue(usbnet.up()["up"])
+                self.assertEqual(udc.read_text().strip(), "")
+                self.assertEqual(other_udc.read_text().strip(), "other.udc")
+                self.assertFalse(usbnet.down()["up"])
+                self.assertEqual(udc.read_text().strip(), "test.udc")
                 self.assertTrue(link.is_symlink())
                 link.unlink()
+
+    def test_host_switch_refuses_before_touching_the_port(self):
+        external = usbnet.GADGETS / "external"
+        external.mkdir()
+        udc = external / "UDC"
+        udc.write_text("test.udc\n")
+        gadget.host_devices.return_value = ["05e3:0610"]
+
+        with self.assertRaisesRegex(usbnet.UsbNetError, "Host/Slave switch to Slave"):
+            usbnet.up()
+        self.assertEqual(udc.read_text().strip(), "test.udc")
+        self.assertFalse(usbnet.GADGET.exists())
+        self.net_run.assert_not_called()
+        self.gadget_run.assert_not_called()
+
+    def test_missing_controller_refuses_before_touching_the_port(self):
+        (usbnet.UDC_DIR / "test.udc").rmdir()
+        with self.assertRaisesRegex(usbnet.UsbNetError, "Host/Slave switch to Slave"):
+            usbnet.up()
         self.assertFalse(usbnet.GADGET.exists())
         self.net_run.assert_not_called()
         self.gadget_run.assert_not_called()

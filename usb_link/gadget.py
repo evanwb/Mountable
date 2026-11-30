@@ -65,18 +65,6 @@ def _systemctl(*args):
     return _run(["systemctl", *args]) == 0
 
 
-def data_gadget_bound(udc):
-    """Whether a bound gadget exposes storage or an Ethernet function."""
-    data_functions = ("mass_storage.", "ncm.", "ecm.", "ecm_subset.", "rndis.", "eem.")
-    for udc_file in GADGETS.glob("*/UDC"):
-        if _read(udc_file) != udc:
-            continue
-        for function in udc_file.parent.glob("configs/*/*"):
-            if function.is_symlink() and function.name.startswith(data_functions):
-                return True
-    return False
-
-
 def pause_others(udc):
     paused = []
     for unit in VENDOR_UNITS:
