@@ -105,7 +105,7 @@ def _create_gadget():
 def up() -> dict:
     for previous in ("mountable", "mountable_net"):
         if gadget._read(GADGETS / previous / "UDC"):
-            raise UsbNetError("An older Mountable USB mode is still active.")
+            raise UsbNetError("Reboot to release the old Mountable USB mode.")
     if status()["up"]:
         raise UsbNetError("USB network is already up.")
     udc = gadget.find_udc()

@@ -25,7 +25,7 @@ body:
     attributes:
       label: USB Link version
       description: Run `dpkg -s usb-link | grep Version` on the device.
-      placeholder: 0.1.5
+      placeholder: 0.1.6
     validations:
       required: true
   - type: input

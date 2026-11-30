@@ -22,12 +22,14 @@ USB Link has its own Debian package ID, `usb-link`. It conflicts with
 the old `mountable` package because both control the same USB device
 controller. If you have the old app, stop USB networking or unmount the drive
 in that app before installing. APT will propose removing `mountable`. Your
-existing disk images in `/srv/mountable` are preserved.
+existing disk images in `/srv/mountable` are preserved. If USB Link asks you
+to reboot after installing, restart the Cardputer to clear the previous
+Mountable USB mode before pressing **S** again.
 
 Copy the package to the Cardputer Zero and run:
 
 ```sh
-sudo apt install ./usb-link_0.1.5_arm64.deb
+sudo apt install ./usb-link_0.1.6_arm64.deb
 ```
 
 ## Connect and disconnect

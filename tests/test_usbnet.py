@@ -124,7 +124,7 @@ class UsbNetTests(unittest.TestCase):
                 legacy_udc = usbnet.GADGETS / name / "UDC"
                 legacy_udc.parent.mkdir()
                 legacy_udc.write_text("test.udc\n")
-                with self.assertRaisesRegex(usbnet.UsbNetError, "Mountable USB mode is still active"):
+                with self.assertRaisesRegex(usbnet.UsbNetError, "Reboot to release the old Mountable"):
                     usbnet.up()
                 self.assertEqual(legacy_udc.read_text(), "test.udc\n")
                 legacy_udc.unlink()
