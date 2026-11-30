@@ -1,11 +1,11 @@
 {
   "app_name": "USB Link",
   "package_name": "usb-link",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Direct USB Ethernet for the Cardputer Zero",
   "store": {
     "summary": "Direct USB Ethernet for the Cardputer Zero",
-    "description": "Set the Host/Slave switch to Slave and connect a data cable to USB-C2. Press S to start a private USB Ethernet link. The Cardputer Zero uses 10.55.0.1 and assigns the host 10.55.0.2 via DHCP. The link keeps running after you close the app. Press X in USB Link to stop it.\n\nThe app asks for your device password when it needs to start its service.",
+    "description": "Set the Host/Slave switch to Slave and connect a data cable to USB-C2. Press S to start a private USB Ethernet link. The Cardputer Zero uses 10.55.0.1 and assigns the host 10.55.0.2 via DHCP. The link keeps running after you close the app. Press X in USB Link to stop it.\n\nThe package starts the service at boot. USB Ethernet starts when you press S.",
     "categories": [
       "System Tools"
     ],

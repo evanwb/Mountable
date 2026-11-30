@@ -1,4 +1,4 @@
-name: Build Debian packages
+name: Build Debian package
 
 on:
   push:
@@ -20,12 +20,13 @@ jobs:
         run: |
           python3 -m compileall -q usb_link
           python3 -m unittest discover -s tests -t . -v
-      - name: Build Cardputer Zero packages
+      - name: Build Cardputer Zero package
+        id: package
         run: |
-          sh packaging/build-deb.sh store
-          sh packaging/build-deb.sh full
+          deb=$(sh packaging/build-deb.sh)
+          printf 'path=%s\n' "$deb" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: packages
-          path: dist/*.deb
+          path: ${{ steps.package.outputs.path }}
           if-no-files-found: error

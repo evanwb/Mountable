@@ -5,7 +5,7 @@ set -eu
 
 UNIT=usb-link.service
 
-# The full build ships the unit (and normally has it running already). This
+# The package normally has the unit running already. This
 # also covers a service that was started from the app and is still up.
 if systemctl cat "$UNIT" >/dev/null 2>&1; then
     exec systemctl start "$UNIT"

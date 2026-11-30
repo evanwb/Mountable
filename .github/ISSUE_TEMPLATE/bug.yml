@@ -25,18 +25,7 @@ body:
     attributes:
       label: USB Link version
       description: Run `dpkg -s usb-link | grep Version` on the device.
-      placeholder: 0.1.4
-    validations:
-      required: true
-  - type: dropdown
-    id: build
-    attributes:
-      label: Build
-      options:
-        - Store (asks for the device password)
-        - Full (usb-link-full, service always running)
-        - Installed from source with install.sh
-        - Not sure
+      placeholder: 0.1.5
     validations:
       required: true
   - type: input
@@ -50,6 +39,6 @@ body:
     attributes:
       label: Logs
       description: |
-        Anything the app showed on screen, plus the service log if you can get it. For the full build:
+        Anything the app showed on screen, plus the service log if you can get it.
         `journalctl -u usb-link -n 100 --no-pager`
       render: text

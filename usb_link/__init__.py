@@ -1,3 +1,3 @@
 """USB Link: direct USB Ethernet for the Cardputer Zero."""
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"

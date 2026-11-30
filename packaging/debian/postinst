@@ -7,16 +7,8 @@ if [ "$1" = configure ]; then
     python3 -m compileall -q /usr/lib/usb-link >/dev/null 2>&1 || true
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload
-        if [ -e "/usr/lib/systemd/system/$UNIT" ]; then
-            # Full build: the service runs all the time.
-            systemctl enable "$UNIT" >/dev/null 2>&1 || true
-            systemctl restart "$UNIT" || true
-        else
-            # Store build: the app starts the service when it opens. Stop one
-            # left running by the previous version so the new code is used.
-            systemctl disable "$UNIT" >/dev/null 2>&1 || true
-            systemctl stop "$UNIT" >/dev/null 2>&1 || true
-        fi
+        systemctl enable "$UNIT" >/dev/null 2>&1 || true
+        systemctl restart "$UNIT" || true
     fi
 fi
 exit 0

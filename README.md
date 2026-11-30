@@ -7,15 +7,15 @@ keeps its existing default route and DNS settings.
 
 ## Install
 
-This branch builds two ARM64 Debian packages. Use the store build for the
-password prompt when the app needs to start its service. The full build runs
-the service as a systemd unit. You can download both from the workflow's
-`packages` artifact when a GitHub Actions build is available, or build them
-with `dpkg-deb` installed:
+USB Link comes in one ARM64 Debian package. Its systemd service starts at
+boot, and the app opens without a password prompt when the service is running.
+USB Ethernet starts when you press **S**.
+
+Download the `packages` artifact from a successful GitHub Actions build, or
+build the package locally with `dpkg-deb` installed:
 
 ```sh
-sh packaging/build-deb.sh store
-sh packaging/build-deb.sh full
+sh packaging/build-deb.sh
 ```
 
 USB Link has its own Debian package ID, `usb-link`. It conflicts with
@@ -24,18 +24,17 @@ controller. If you have the old app, stop USB networking or unmount the drive
 in that app before installing. APT will propose removing `mountable`. Your
 existing disk images in `/srv/mountable` are preserved.
 
-Copy the chosen package from `dist/` to the Cardputer Zero. For the store
-build, run:
+Copy the package to the Cardputer Zero and run:
 
 ```sh
-sudo apt install ./usb-link_0.1.4_arm64.deb
+sudo apt install ./usb-link_0.1.5_arm64.deb
 ```
 
 ## Connect and disconnect
 
 1. Set the left-side Host/Slave switch to **Slave**.
 2. Connect the host to **USB-C2** with a data cable.
-3. Open **USB Link**, enter the device password if prompted, and press **S**.
+3. Open **USB Link**, and press **S**.
 4. Press **X** in USB Link to stop USB Ethernet and restore the gadgets and ADB
    services that were paused. **Esc** closes the app while leaving USB Ethernet
    running.
