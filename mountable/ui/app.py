@@ -453,7 +453,7 @@ class Home(ListScreen):
 
     def refresh(self):
         status = self.app.status
-        rows = []
+        rows = [("USB network", "", None, "usbnet")]
         if status.get("mounted"):
             rows.append(("Unmount", "", None, "unmount"))
             rows.append(("Connection status", "", None, "status"))
@@ -495,7 +495,7 @@ class Home(ListScreen):
         if target == "update":
             self.app.push(Help(self.app, "Update available", update_message(self.app.status["update"])))
             return
-        screens = {"status": Status, "images": Images, "catalog": Categories,
+        screens = {"usbnet": UsbNet, "status": Status, "images": Images, "catalog": Categories,
                    "downloads": Downloads, "settings": Settings}
         self.app.push(screens[target](self.app))
 
@@ -516,6 +516,10 @@ class Home(ListScreen):
             text, color = connection_summary(status)
             ui.text(text, (rect.right - 9, rect.y + 5), ui.small, color, align="right")
             ui.text(mounted_name(mounted), (rect.x + 9, rect.y + 20), ui.big, TEXT, width=rect.w - 18)
+        elif (status.get("net") or {}).get("up"):
+            pygame.draw.rect(ui.surface, GOOD, rect, 2, border_radius=6)
+            ui.text("USB network up", (rect.x + 9, rect.y + 5), ui.bold, GOOD)
+            ui.text(status["net"]["device_ip"], (rect.x + 9, rect.y + 23), ui.small, DIM)
         elif status and not status.get("udc"):
             # The OS has no USB device controller, as on Raspberry Pi OS images
             # that leave the dwc2 overlay out. Nothing can be mounted.
@@ -524,8 +528,8 @@ class Home(ListScreen):
             ui.text("Add dtoverlay=dwc2 to config.txt and restart.", (rect.x + 9, rect.y + 23),
                     ui.small, DIM, width=rect.w - 18)
         else:
-            ui.text("Nothing mounted", (rect.x + 9, rect.y + 5), ui.bold, DIM)
-            ui.text("Choose an image to present it as a USB drive.", (rect.x + 9, rect.y + 23),
+            ui.text("USB idle", (rect.x + 9, rect.y + 5), ui.bold, DIM)
+            ui.text("Start USB network or choose a drive image.", (rect.x + 9, rect.y + 23),
                     ui.small, DIM, width=rect.w - 18)
         super().body(ui)
 
@@ -677,6 +681,40 @@ class About(Screen):
         made += ui.text("♥", (10 + made, y + 2), ui.font, BAD)
         ui.text(" by s0liton", (10 + made, y + 2), ui.font, TEXT)
         ui.text(REPOSITORY, (10, y + 19), ui.small, ACCENT, width=width)
+
+
+class UsbNet(Screen):
+    title = "USB network"
+    hints = "S start   X stop   Esc back"
+
+    def key(self, key):
+        if key == "s":
+            self.app.request("net_up")
+        elif key in ("x", "down"):   # The built-in keyboard maps X to Down.
+            self.app.request("net_down")
+        else:
+            super().key(key)
+
+    def body(self, ui):
+        net = self.app.status.get("net", {})
+        up = net.get("up")
+        ui.text("Up" if up else "Down", (WIDTH // 2, BODY_TOP + 4), ui.big,
+                GOOD if up else DIM, align="center")
+        switch = {"host": "Host", "device": "Slave"}.get(net.get("switch"), "Unknown")
+        rows = (
+            ("Interface", net.get("iface")),
+            ("Function", net.get("function")),
+            ("Switch", switch),
+            ("Device IP", net.get("device_ip")),
+            ("Host IP", net.get("host_ip")),
+        )
+        for i, (label, value) in enumerate(rows):
+            y = BODY_TOP + 30 + i * 16
+            ui.text(label, (16, y), ui.small, DIM)
+            ui.text(value or "—", (128, y), ui.small)
+        if not up:
+            ui.text("Set switch to Slave and connect USB-C2.",
+                    (WIDTH // 2, BODY_TOP + 113), ui.small, ACCENT, align="center")
 
 
 class Status(Screen):
@@ -1227,7 +1265,7 @@ class App:
     def mount_default_image(self):
         """Mount the image chosen in settings when the app opens with nothing mounted."""
         name = self.settings.get("default_image")
-        if not name or self.status.get("mounted") or self.service_down:
+        if not name or self.status.get("mounted") or self.service_down or self.status.get("net", {}).get("up"):
             return
         writable = bool(self.settings.get("default_writable")) and not name.lower().endswith(".iso")
         if self.request("mount", name=name, writable=writable) is not None:
