@@ -1,6 +1,7 @@
 """USB mass-storage gadget control through configfs. Requires root."""
 
 import json
+import os
 import subprocess
 import threading
 import time
@@ -8,7 +9,8 @@ from pathlib import Path
 
 from .config import FILES_DRIVE, RUN_DIR
 
-CONFIGFS = Path("/sys/kernel/config")
+CONFIGFS = Path(os.environ.get("MOUNTABLE_CONFIGFS", "/sys/kernel/config"))
+UDC_DIR = Path(os.environ.get("MOUNTABLE_UDC_DIR", "/sys/class/udc"))
 GADGETS = CONFIGFS / "usb_gadget"
 GADGET = GADGETS / "mountable"
 FUNC = GADGET / "functions" / "mass_storage.usb0"
@@ -22,8 +24,8 @@ PRESENTED = RUN_DIR / "presented"
 TIMER_OFF = RUN_DIR / "timer-off"
 
 # The OS image runs its own gadget (adb) on the controller, managed by these
-# services. Only one gadget can be bound at a time, so they are stopped while
-# an image is mounted and started again on unmount.
+# services. Only one gadget can be bound at a time, so they are paused
+# while Mountable owns the controller.
 VENDOR_UNITS = ("cardputer-adb-hotplug.service", "adbd.service")
 
 _lock = threading.Lock()
@@ -46,7 +48,7 @@ def _write(path, value):
 
 def find_udc():
     try:
-        return next(iter(sorted(p.name for p in Path("/sys/class/udc").iterdir())), None)
+        return next(iter(sorted(p.name for p in UDC_DIR.iterdir())), None)
     except OSError:
         return None
 
@@ -63,7 +65,7 @@ def host_devices(udc):
     if not udc:
         return found
     try:
-        controller = Path(f"/sys/class/udc/{udc}/device").resolve()
+        controller = (UDC_DIR / udc / "device").resolve()
         entries = sorted(Path("/sys/bus/usb/devices").iterdir())
     except OSError:
         return found
@@ -125,18 +127,22 @@ def status():
     udc = find_udc()
     return {
         "udc": udc,
-        "udc_state": _read(f"/sys/class/udc/{udc}/state", "unknown") if udc else "none",
-        "speed": _read(f"/sys/class/udc/{udc}/current_speed", "unknown") if udc else "unknown",
+        "udc_state": _read(UDC_DIR / udc / "state", "unknown") if udc else "none",
+        "speed": _read(UDC_DIR / udc / "current_speed", "unknown") if udc else "unknown",
         "switch": "host" if host_devices(udc) else "device",
         "mounted": mounted(),
     }
 
 
+def _run(argv):
+    return subprocess.run(argv, capture_output=True, text=True).returncode
+
+
 def _systemctl(*args):
-    return subprocess.run(["systemctl", *args], capture_output=True, text=True).returncode == 0
+    return _run(["systemctl", *args]) == 0
 
 
-def _pause_others(udc):
+def pause_others(udc):
     paused = []
     for unit in VENDOR_UNITS:
         if _systemctl("is-active", "--quiet", unit):
@@ -154,7 +160,7 @@ def _pause_others(udc):
             f.write("\n".join(paused) + "\n")
 
 
-def _resume_others():
+def resume_others():
     if not PAUSED.exists():
         return
     udc = find_udc()
@@ -188,7 +194,7 @@ def _teardown():
     MOUNTED_AT.unlink(missing_ok=True)
     TIMER_OFF.unlink(missing_ok=True)
     PRESENTED.unlink(missing_ok=True)
-    _resume_others()
+    resume_others()
 
 
 def mount(path=None, mode="disk", writable=False, files_drive=None):
@@ -242,7 +248,7 @@ def mount(path=None, mode="disk", writable=False, files_drive=None):
                 _write(lun / "ro", "1" if read_only else "0")
                 _write(lun / "file", file)
             (CONF / "mass_storage.usb0").symlink_to(FUNC)
-            _pause_others(udc)
+            pause_others(udc)
             _write(GADGET / "UDC", udc)
             TIMER_OFF.unlink(missing_ok=True)
             PRESENTED.write_text(json.dumps([str(file) for file, _, _ in units]))
